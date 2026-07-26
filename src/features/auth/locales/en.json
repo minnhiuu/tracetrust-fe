@@ -1,0 +1,14 @@
+{
+  "email": "Email",
+  "password": "Password",
+  "fullName": "Full Name",
+  "confirmPassword": "Confirm Password",
+  "signInCredentials": "Sign in with credentials",
+  "signUpCredentials": "Sign up a new account",
+  "rememberMe": "Remember me",
+  "login": "Sign in",
+  "register": "Register",
+  "noAccount": "Don't have an account? Register",
+  "alreadyHaveAccount": "Already have an account? Login",
+  "agreementTitle": "Welcome to Agreement Management!"
+}

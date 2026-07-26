@@ -1,0 +1,29 @@
+{
+  "sidebar": {
+    "dashboard": "Dashboard",
+    "admin": "Admin",
+    "contractHistory": "Contract History",
+    "userProfile": "User Profile"
+  },
+  "contractList": "Contract List",
+  "addNewContract": "Add New Contract",
+  "refresh": "Refresh",
+  "tabs": {
+    "inprogress": "Inprogress",
+    "active": "Active",
+    "expiringSoon": "Expiring Soon",
+    "all": "All"
+  },
+  "table": {
+    "id": "ID",
+    "title": "Title",
+    "status": "Status",
+    "currentlyWith": "Currently With",
+    "startDate": "Start Date",
+    "endDate": "End Date",
+    "view": "View",
+    "action": "Action",
+    "approve": "Approve"
+  },
+  "search": "Search..."
+}

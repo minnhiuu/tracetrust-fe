@@ -1,0 +1,14 @@
+{
+  "email": "Email",
+  "password": "Mật khẩu",
+  "fullName": "Họ và tên",
+  "confirmPassword": "Xác nhận mật khẩu",
+  "signInCredentials": "Đăng nhập bằng tài khoản",
+  "signUpCredentials": "Đăng ký tài khoản mới",
+  "rememberMe": "Ghi nhớ đăng nhập",
+  "login": "Đăng nhập",
+  "register": "Đăng ký",
+  "noAccount": "Chưa có tài khoản? Đăng ký",
+  "alreadyHaveAccount": "Đã có tài khoản? Đăng nhập",
+  "agreementTitle": "Chào mừng đến với Quản lý Hợp đồng!"
+}

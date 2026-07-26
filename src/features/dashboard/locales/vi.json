@@ -1,0 +1,29 @@
+{
+  "sidebar": {
+    "dashboard": "Bảng điều khiển",
+    "admin": "Quản trị",
+    "contractHistory": "Lịch sử hợp đồng",
+    "userProfile": "Thông tin cá nhân"
+  },
+  "contractList": "Danh sách hợp đồng",
+  "addNewContract": "Thêm hợp đồng mới",
+  "refresh": "Làm mới",
+  "tabs": {
+    "inprogress": "Đang thực hiện",
+    "active": "Hoạt động",
+    "expiringSoon": "Sắp hết hạn",
+    "all": "Tất cả"
+  },
+  "table": {
+    "id": "Mã",
+    "title": "Tiêu đề",
+    "status": "Trạng thái",
+    "currentlyWith": "Đang xử lý bởi",
+    "startDate": "Ngày bắt đầu",
+    "endDate": "Ngày kết thúc",
+    "view": "Xem",
+    "action": "Hành động",
+    "approve": "Duyệt"
+  },
+  "search": "Tìm kiếm..."
+}
