@@ -1,29 +1,29 @@
 {
   "sidebar": {
     "dashboard": "Bảng điều khiển",
-    "admin": "Quản trị",
-    "contractHistory": "Lịch sử hợp đồng",
+    "admin": "Quản trị hệ thống",
+    "contractHistory": "Lịch sử Lô hàng",
     "userProfile": "Thông tin cá nhân"
   },
-  "contractList": "Danh sách hợp đồng",
-  "addNewContract": "Thêm hợp đồng mới",
-  "refresh": "Làm mới",
+  "contractList": "Danh sách các lô thịt",
+  "addNewContract": "Khai báo Lô thịt mới",
+  "refresh": "Tải lại",
   "tabs": {
-    "inprogress": "Đang thực hiện",
-    "active": "Hoạt động",
+    "inprogress": "Đang nuôi / Chế biến",
+    "active": "Đã phân phối",
     "expiringSoon": "Sắp hết hạn",
-    "all": "Tất cả"
+    "all": "Tất cả lô hàng"
   },
   "table": {
-    "id": "Mã",
-    "title": "Tiêu đề",
+    "id": "Mã Lô",
+    "title": "Tên sản phẩm",
     "status": "Trạng thái",
-    "currentlyWith": "Đang xử lý bởi",
-    "startDate": "Ngày bắt đầu",
-    "endDate": "Ngày kết thúc",
-    "view": "Xem",
+    "currentlyWith": "Nguồn gốc / Trang trại",
+    "startDate": "Ngày giết mổ",
+    "endDate": "Hạn sử dụng",
+    "view": "Truy xuất",
     "action": "Hành động",
-    "approve": "Duyệt"
+    "approve": "Ký số / Duyệt"
   },
-  "search": "Tìm kiếm..."
+  "search": "Tìm kiếm mã lô, trang trại..."
 }

@@ -1,33 +1,24 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '../../../../services/api';
+import authService, { type LoginCredentials } from '../../../../services/auth';
 import { setCookie } from '../../../../utils/cookie';
-import type { ApiResponse, LoginResponse } from '../../types';
-
-export interface LoginCredentials {
-  email: string;
-  password?: string;
-}
-
-const loginFn = async (credentials: LoginCredentials): Promise<ApiResponse<LoginResponse>> => {
-  // Call the actual Spring Boot auth endpoint
-  return api.post('/auth/login', credentials);
-};
 
 export const useLogin = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: loginFn,
+    mutationFn: (credentials: LoginCredentials) => authService.login(credentials),
     onSuccess: (response) => {
-      const { token, refreshToken } = response.result;
+      const token = response?.result?.token;
+      const refreshToken = response?.result?.refreshToken;
       if (token) {
-        setCookie('token', token);
+        setCookie('token', token, 7);
       }
       if (refreshToken) {
         setCookie('refreshToken', refreshToken);
       }
-      // Invalidate the user profile query to fetch new credentials automatically
       queryClient.invalidateQueries({ queryKey: ['auth', 'user'] });
     },
   });
 };
+
+export type { LoginCredentials };

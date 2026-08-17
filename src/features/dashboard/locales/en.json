@@ -1,29 +1,29 @@
 {
   "sidebar": {
     "dashboard": "Dashboard",
-    "admin": "Admin",
-    "contractHistory": "Contract History",
-    "userProfile": "User Profile"
+    "admin": "Administration",
+    "contractHistory": "Batch History",
+    "userProfile": "Profile"
   },
-  "contractList": "Contract List",
-  "addNewContract": "Add New Contract",
+  "contractList": "List of Meat Batches",
+  "addNewContract": "Declare New Batch",
   "refresh": "Refresh",
   "tabs": {
-    "inprogress": "Inprogress",
-    "active": "Active",
+    "inprogress": "Processing",
+    "active": "Distributed",
     "expiringSoon": "Expiring Soon",
-    "all": "All"
+    "all": "All Batches"
   },
   "table": {
-    "id": "ID",
-    "title": "Title",
+    "id": "Batch ID",
+    "title": "Product Name",
     "status": "Status",
-    "currentlyWith": "Currently With",
-    "startDate": "Start Date",
-    "endDate": "End Date",
-    "view": "View",
+    "currentlyWith": "Origin / Farm",
+    "startDate": "Slaughter Date",
+    "endDate": "Expiry Date",
+    "view": "Trace",
     "action": "Action",
-    "approve": "Approve"
+    "approve": "Sign & Approve"
   },
-  "search": "Search..."
+  "search": "Search batch ID, farm..."
 }
