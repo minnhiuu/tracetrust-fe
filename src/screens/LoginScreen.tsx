@@ -120,8 +120,77 @@ export const LoginScreen: React.FC = () => {
           </button>
         </form>
 
+        {/* Quick Demo Accounts Selection */}
+        <div className="mt-6 pt-5 border-t border-slate-800/80 space-y-3">
+          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider text-center">
+            Chọn nhanh tài khoản Test theo nghiệp vụ
+          </p>
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            <button
+              type="button"
+              onClick={() => {
+                setEmail('farm01@tracetrust.com');
+                setPassword('Org@123456');
+              }}
+              className="px-2.5 py-2 rounded-lg bg-slate-950/70 border border-emerald-500/30 hover:border-emerald-500 text-emerald-400 font-medium text-left transition-colors"
+            >
+              🌾 Nông trại (Farm Org)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setEmail('veterinary01@tracetrust.com');
+                setPassword('Org@123456');
+              }}
+              className="px-2.5 py-2 rounded-lg bg-slate-950/70 border border-sky-500/30 hover:border-sky-500 text-sky-400 font-medium text-left transition-colors"
+            >
+              🩺 Thú y (Vet Org)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setEmail('transport01@tracetrust.com');
+                setPassword('Org@123456');
+              }}
+              className="px-2.5 py-2 rounded-lg bg-slate-950/70 border border-amber-500/30 hover:border-amber-500 text-amber-400 font-medium text-left transition-colors"
+            >
+              🚚 Vận chuyển (Transport)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setEmail('slaughter01@tracetrust.com');
+                setPassword('Org@123456');
+              }}
+              className="px-2.5 py-2 rounded-lg bg-slate-950/70 border border-rose-500/30 hover:border-rose-500 text-rose-400 font-medium text-left transition-colors"
+            >
+              🔪 Lò mổ (Slaughter)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setEmail('retail01@tracetrust.com');
+                setPassword('Org@123456');
+              }}
+              className="px-2.5 py-2 rounded-lg bg-slate-950/70 border border-purple-500/30 hover:border-purple-500 text-purple-400 font-medium text-left transition-colors"
+            >
+              🏪 Siêu thị (Retail Org)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setEmail('admin@tracetrust.com');
+                setPassword('Admin@123');
+              }}
+              className="px-2.5 py-2 rounded-lg bg-slate-950/70 border border-slate-700 hover:border-slate-500 text-slate-300 font-medium text-left transition-colors"
+            >
+              🛡️ Quản trị (Regulator)
+            </button>
+          </div>
+        </div>
+
         {/* Footer info */}
-        <div className="mt-8 pt-6 border-t border-slate-800/60 text-center text-xs text-slate-500">
+        <div className="mt-6 pt-4 border-t border-slate-800/60 text-center text-xs text-slate-500">
           TraceTrust Enterprise Security • Hyperledger Fabric v2.5
         </div>
       </div>

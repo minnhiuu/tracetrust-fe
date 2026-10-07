@@ -1,4 +1,4 @@
-import { ShoppingBag, Store, Tag } from 'lucide-react';
+import { ShoppingBag, Store, Tag, QrCode, ExternalLink, Copy, Check } from 'lucide-react';
 import type React from 'react';
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -14,6 +14,7 @@ export const RetailScreen: React.FC = () => {
   const [batches, setBatches] = useState<MeatBatch[]>([]);
   const [selectedBatchId, setSelectedBatchId] = useState(batchIdParam);
   const [submitting, setSubmitting] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     batchService.getAllBatches().then((data) => {
@@ -52,6 +53,20 @@ export const RetailScreen: React.FC = () => {
     }
   };
 
+  const selectedBatch = batches.find((b) => b.batchId === selectedBatchId);
+  const qrImageUrl = selectedBatchId
+    ? `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(
+        selectedBatchId,
+      )}`
+    : '';
+
+  const handleCopyTraceUrl = () => {
+    const traceUrl = `${window.location.origin}/trace/${selectedBatchId}`;
+    navigator.clipboard.writeText(traceUrl);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
   return (
     <MainLayout>
       <div className="max-w-3xl mx-auto space-y-6">
@@ -60,7 +75,7 @@ export const RetailScreen: React.FC = () => {
             <ShoppingBag className="text-emerald-400" /> Quản Lý Quầy Bán Lẻ Siêu Thị (Retail Org)
           </h1>
           <p className="text-sm text-slate-400 mt-1">
-            Cập nhật trạng thái bày bán và xác nhận giao dịch tiêu dùng
+            Cập nhật trạng thái bày bán, sinh mã QR khách hàng và ghi nhận giao dịch tiêu dùng
           </p>
         </div>
 
@@ -122,6 +137,64 @@ export const RetailScreen: React.FC = () => {
             </button>
           </div>
         </div>
+
+        {/* 3. Sinh Mã QR Cho Khách Hàng Quét */}
+        {selectedBatchId && (
+          <div className="bg-slate-950 border border-emerald-500/30 p-6 rounded-2xl">
+            <div className="flex flex-col sm:flex-row items-center gap-6">
+              {/* QR Image */}
+              <div className="p-3 bg-white rounded-2xl border border-slate-200 shadow-md flex-shrink-0">
+                <img
+                  src={qrImageUrl}
+                  alt={`QR ${selectedBatchId}`}
+                  className="w-44 h-44 object-contain rounded-lg"
+                />
+              </div>
+
+              {/* QR Info and Actions */}
+              <div className="flex-1 space-y-3 text-center sm:text-left">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-500/10 border border-emerald-500/30 rounded-full text-emerald-400 text-xs font-bold">
+                  <QrCode size={14} /> Mã QR Khách Hàng Quét
+                </div>
+                <h3 className="text-lg font-bold text-white">
+                  Tem Truy Xuất Nguồn Gốc Blockchain
+                </h3>
+                <p className="text-xs text-slate-400">
+                  Mã lô: <span className="font-mono font-bold text-emerald-400">{selectedBatchId}</span>
+                  {selectedBatch && ` • ${selectedBatch.animalType} (${selectedBatch.quantity})`}
+                </p>
+                <p className="text-xs text-slate-500">
+                  Khách hàng quét mã này trên bao bì sản phẩm hoặc quầy kệ để kiểm tra toàn bộ dữ liệu trang trại, kiểm định thú y, vận chuyển lạnh và siêu thị.
+                </p>
+
+                <div className="pt-2 flex flex-wrap gap-2 justify-center sm:justify-start">
+                  <a
+                    href={`/trace/${selectedBatchId}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold rounded-xl transition-all"
+                  >
+                    <ExternalLink size={14} /> Xem Trang Khách Hàng
+                  </a>
+                  <button
+                    onClick={handleCopyTraceUrl}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-xs font-bold rounded-xl transition-all"
+                  >
+                    {copied ? (
+                      <>
+                        <Check size={14} className="text-emerald-400" /> Đã Sao Chép Link
+                      </>
+                    ) : (
+                      <>
+                        <Copy size={14} /> Sao Chép Link Tra Cứu
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </MainLayout>
   );

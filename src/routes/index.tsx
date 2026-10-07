@@ -1,4 +1,5 @@
 import { Navigate, useRoutes } from 'react-router-dom';
+import ProtectedRoute from '../components/auth/ProtectedRoute';
 import BatchDetailScreen from '../screens/BatchDetailScreen';
 import BatchListScreen from '../screens/BatchListScreen';
 import BlockchainHistoryScreen from '../screens/BlockchainHistoryScreen';
@@ -15,20 +16,100 @@ import TransportTrackingScreen from '../screens/TransportTrackingScreen';
 
 export const AppRoutes = () => {
   const element = useRoutes([
+    // Public routes (không cần đăng nhập)
     { path: '/login', element: <LoginScreen /> },
-    { path: '/', element: <DashboardScreen /> },
-    { path: '/batches', element: <BatchListScreen /> },
-    { path: '/batches/create', element: <CreateBatchScreen /> },
-    { path: '/batches/:id', element: <BatchDetailScreen /> },
-    { path: '/slaughter', element: <SlaughterRecordScreen /> },
-    { path: '/inspection', element: <InspectionRecordScreen /> },
-    { path: '/transport', element: <TransportTrackingScreen /> },
-    { path: '/receive', element: <InventoryReceiveScreen /> },
-    { path: '/retail', element: <RetailScreen /> },
-    { path: '/recall', element: <RecallScreen /> },
     { path: '/trace', element: <PublicTraceScreen /> },
     { path: '/trace/:id', element: <PublicTraceScreen /> },
-    { path: '/history', element: <BlockchainHistoryScreen /> },
+
+    // Protected routes (yêu cầu đăng nhập JWT)
+    {
+      path: '/',
+      element: (
+        <ProtectedRoute>
+          <DashboardScreen />
+        </ProtectedRoute>
+      ),
+    },
+    {
+      path: '/batches',
+      element: (
+        <ProtectedRoute>
+          <BatchListScreen />
+        </ProtectedRoute>
+      ),
+    },
+    {
+      path: '/batches/create',
+      element: (
+        <ProtectedRoute>
+          <CreateBatchScreen />
+        </ProtectedRoute>
+      ),
+    },
+    {
+      path: '/batches/:id',
+      element: (
+        <ProtectedRoute>
+          <BatchDetailScreen />
+        </ProtectedRoute>
+      ),
+    },
+    {
+      path: '/slaughter',
+      element: (
+        <ProtectedRoute>
+          <SlaughterRecordScreen />
+        </ProtectedRoute>
+      ),
+    },
+    {
+      path: '/inspection',
+      element: (
+        <ProtectedRoute>
+          <InspectionRecordScreen />
+        </ProtectedRoute>
+      ),
+    },
+    {
+      path: '/transport',
+      element: (
+        <ProtectedRoute>
+          <TransportTrackingScreen />
+        </ProtectedRoute>
+      ),
+    },
+    {
+      path: '/receive',
+      element: (
+        <ProtectedRoute>
+          <InventoryReceiveScreen />
+        </ProtectedRoute>
+      ),
+    },
+    {
+      path: '/retail',
+      element: (
+        <ProtectedRoute>
+          <RetailScreen />
+        </ProtectedRoute>
+      ),
+    },
+    {
+      path: '/recall',
+      element: (
+        <ProtectedRoute>
+          <RecallScreen />
+        </ProtectedRoute>
+      ),
+    },
+    {
+      path: '/history',
+      element: (
+        <ProtectedRoute>
+          <BlockchainHistoryScreen />
+        </ProtectedRoute>
+      ),
+    },
     { path: '*', element: <Navigate to="/" replace /> },
   ]);
 
@@ -36,3 +117,4 @@ export const AppRoutes = () => {
 };
 
 export default AppRoutes;
+

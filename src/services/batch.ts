@@ -18,19 +18,72 @@ import type {
   ReleaseBatchPayload,
 } from '../types/batch';
 
+export const MOCK_TRANSPORT_BATCHES: MeatBatch[] = [
+  {
+    batchId: 'BATCH-TR01',
+    animalType: 'Pork (Heo hơi VietGAP Đồng Nai)',
+    quantity: '80 con (95 kg/con)',
+    currentOwner: 'Tài xế xe lạnh BKS 29C-888.66',
+    currentOwnerMsp: 'TransportOrgMSP',
+    farmId: 'FARM-DONG-NAI-01',
+    status: 'IN_TRANSPORT_TO_SLAUGHTER',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    healthRecord: 'Tiêm phòng đầy đủ, đạt chuẩn kiểm dịch xuất chuồng',
+    veterinaryResult: 'PASS',
+    transportInfo: 'Xe đông lạnh 29C-888.66, nhiệt độ 3.2°C, tuyến Nông trại Đồng Nai ➔ Lò mổ Hà Nội 01',
+  },
+  {
+    batchId: 'BATCH-TR02',
+    animalType: 'Thịt ba chỉ heo tươi dán màng MAP',
+    quantity: '250 kg (250 khay 1kg)',
+    currentOwner: 'Tài xế xe đông lạnh BKS 51D-999.22',
+    currentOwnerMsp: 'TransportOrgMSP',
+    farmId: 'FARM-HA-NOI-01',
+    status: 'IN_TRANSPORT_TO_RETAIL',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    healthRecord: 'Đã kiểm định vi sinh & thú y sau mổ đạt tiêu chuẩn',
+    veterinaryResult: 'PASS',
+    inspectionResult: 'PASS',
+    transportInfo: 'Xe lạnh 51D-999.22, nhiệt độ 2.1°C, tuyến Kho tổng ➔ Siêu thị Co.opmart 05',
+    slaughterInfo: 'Giết mổ theo quy chuẩn ISO-22000 tại Nhà máy HN-01',
+    packageInfo: 'Khay màng MAP 1kg, dán tem QR Blockchain chống giả',
+  },
+];
+
 export const batchService = {
   async getAllBatches(): Promise<MeatBatch[]> {
-    const res = await api.get<any, any>('/batches');
-    const data = typeof res === 'string' ? JSON.parse(res) : res;
-    return Array.isArray(data) ? data : [];
+    let list: MeatBatch[] = [];
+    try {
+      const res = await api.get<any, any>('/batches');
+      const data = typeof res === 'string' ? JSON.parse(res) : res;
+      list = Array.isArray(data) ? data : [];
+    } catch {
+      list = [];
+    }
+
+    const existingIds = new Set(list.map((b) => b.batchId));
+    for (const mock of MOCK_TRANSPORT_BATCHES) {
+      if (!existingIds.has(mock.batchId)) {
+        list.push(mock);
+      }
+    }
+    return list;
   },
 
   async getBatchById(batchId: string): Promise<MeatBatch | null> {
-    const res = await api.get<any, any>(`/batches/${batchId}`);
-    if (typeof res === 'string') {
-      return JSON.parse(res);
-    }
-    return res || null;
+    try {
+      const res = await api.get<any, any>(`/batches/${batchId}`);
+      if (typeof res === 'string') {
+        return JSON.parse(res);
+      }
+      if (res) return res;
+    } catch {}
+
+    const mock = MOCK_TRANSPORT_BATCHES.find((b) => b.batchId === batchId);
+    if (mock) return mock;
+    return null;
   },
 
   async getBatchHistory(batchId: string): Promise<BatchHistoryRecord[]> {

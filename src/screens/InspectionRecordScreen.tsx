@@ -48,8 +48,9 @@ export const InspectionRecordScreen: React.FC = () => {
       await batchService.verifyHealth({ batchId: selectedBatchId, result });
       alert(`Đã xác nhận kiểm định sức khỏe: ${result}`);
       navigate(`/batches/${selectedBatchId}`);
-    } catch {
-      alert('Lỗi kiểm định.');
+    } catch (err: any) {
+      const msg = err?.response?.data?.message || err?.message || 'Lỗi kiểm định.';
+      alert(`Lỗi kiểm định: ${msg}`);
     } finally {
       setSubmitting(false);
     }
@@ -62,8 +63,9 @@ export const InspectionRecordScreen: React.FC = () => {
       await batchService.inspectMeat({ batchId: selectedBatchId, result });
       alert(`Đã duyệt chất lượng thịt sau giết mổ: ${result}`);
       navigate(`/batches/${selectedBatchId}`);
-    } catch {
-      alert('Lỗi kiểm định thịt.');
+    } catch (err: any) {
+      const msg = err?.response?.data?.message || err?.message || 'Lỗi kiểm định thịt.';
+      alert(`Lỗi kiểm định thịt: ${msg}`);
     } finally {
       setSubmitting(false);
     }
@@ -78,6 +80,14 @@ export const InspectionRecordScreen: React.FC = () => {
           </h1>
           <p className="text-sm text-slate-400 mt-1">
             Xác thực chứng nhận sức khỏe vật nuôi và an toàn thực phẩm
+          </p>
+        </div>
+
+        {/* Role Notice */}
+        <div className="bg-blue-950/40 border border-blue-800/60 p-4 rounded-2xl flex items-center gap-3">
+          <ClipboardCheck className="w-5 h-5 text-blue-400 shrink-0" />
+          <p className="text-xs text-blue-300">
+            Lưu ý: Nghiệp vụ này thuộc thẩm quyền của <strong className="text-white">Cơ quan Thú y (Veterinary Org)</strong>. Hãy đảm bảo bạn đang đăng nhập tài khoản Thú y (<code className="text-blue-200 bg-blue-900/50 px-1 py-0.5 rounded">veterinary01@tracetrust.com</code>).
           </p>
         </div>
 

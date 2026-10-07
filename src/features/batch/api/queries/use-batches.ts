@@ -14,6 +14,8 @@ export const useBatchDetail = (batchId?: string) => {
     queryKey: ['batch', batchId],
     queryFn: () => (batchId ? batchService.getBatchById(batchId) : Promise.resolve(null)),
     enabled: !!batchId,
+    retry: 3,
+    retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 3000),
   });
 };
 

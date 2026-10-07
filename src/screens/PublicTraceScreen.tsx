@@ -12,34 +12,68 @@ import {
   Truck,
 } from 'lucide-react';
 import type React from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import batchService from '../services/batch';
+import publicTraceService, { type PublicTraceSummary } from '../services/public-trace';
 import type { MeatBatch } from '../types/batch';
 
 export const PublicTraceScreen: React.FC = () => {
   const { id } = useParams<{ id?: string }>();
   const navigate = useNavigate();
-  const [batchIdInput, setBatchIdInput] = useState(id || 'BATCH-2026-003');
+  const [batchIdInput, setBatchIdInput] = useState(id || 'BATCH100');
   const [batch, setBatch] = useState<MeatBatch | null>(null);
   const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const fetchTrace = async (targetId: string) => {
+  const fetchTrace = useCallback(async (targetId: string) => {
     if (!targetId) return;
     setLoading(true);
-    const data = await batchService.getBatchById(targetId);
-    setBatch(data);
-    setLoading(false);
-  };
+    setErrorMessage(null);
+    try {
+      const data = await publicTraceService.traceBatch(targetId.trim());
+      if (data && data.summary) {
+        const s = data.summary;
+        setBatch({
+          batchId: s.batchId || targetId,
+          farmId: s.farmId || '',
+          animalType: s.animalType || '',
+          quantity: s.quantity || '',
+          currentOwner: s.currentOwner || '',
+          currentOwnerMsp: '',
+          status: s.status as any,
+          createdAt: s.createdAt || '',
+          updatedAt: s.updatedAt || '',
+          healthRecord: s.healthRecord,
+          veterinaryResult: s.veterinaryResult,
+          inspectionResult: s.inspectionResult,
+          transportInfo: s.transportInfo,
+          slaughterInfo: s.slaughterInfo,
+          packageInfo: s.packageInfo,
+          recallReason: s.recallReason,
+        });
+      } else {
+        setBatch(null);
+        setErrorMessage(`Không tìm thấy dữ liệu truy xuất cho lô ${targetId}`);
+      }
+    } catch (err: any) {
+      setBatch(null);
+      setErrorMessage(
+        err?.response?.data?.message || `Không thể truy xuất thông tin lô hàng ${targetId}.`
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     if (id) {
       setBatchIdInput(id);
       fetchTrace(id);
     } else {
-      fetchTrace('BATCH-2026-003');
+      fetchTrace('BATCH100');
     }
   }, [id, fetchTrace]);
+
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -119,6 +153,12 @@ export const PublicTraceScreen: React.FC = () => {
             </button>
           </form>
         </div>
+
+        {errorMessage && (
+          <div className="p-4 bg-rose-500/10 border border-rose-500/30 rounded-2xl text-rose-400 text-sm text-center">
+            {errorMessage}
+          </div>
+        )}
 
         {/* Results Card */}
         {loading ? (

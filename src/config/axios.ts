@@ -34,6 +34,13 @@ axiosInstance.interceptors.response.use(
       if (status === 401) {
         deleteCookie('token');
         deleteCookie('refreshToken');
+        if (
+          typeof window !== 'undefined' &&
+          !window.location.pathname.startsWith('/login') &&
+          !window.location.pathname.startsWith('/trace')
+        ) {
+          window.location.href = '/login';
+        }
       }
     }
     return Promise.reject(error);
@@ -41,3 +48,4 @@ axiosInstance.interceptors.response.use(
 );
 
 export default axiosInstance;
+

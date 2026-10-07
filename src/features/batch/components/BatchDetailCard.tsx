@@ -21,7 +21,7 @@ import {
 export const BatchDetailCard: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { data: batch, isLoading } = useBatchDetail(id);
+  const { data: batch, isLoading, refetch } = useBatchDetail(id);
 
   if (isLoading) {
     return (
@@ -33,17 +33,29 @@ export const BatchDetailCard: React.FC = () => {
 
   if (!batch) {
     return (
-      <div className="text-center py-20">
+      <div className="text-center py-20 space-y-4">
         <p className="text-slate-400">
-          Không tìm thấy thông tin lô thịt mã{' '}
+          Chưa tìm thấy hoặc đang đồng bộ thông tin lô thịt mã{' '}
           <span className="text-emerald-400 font-bold">{id}</span>
         </p>
-        <Link
-          to="/batches"
-          className="inline-block mt-4 text-sm text-emerald-400 hover:underline"
-        >
-          Quay về danh sách
-        </Link>
+        <p className="text-xs text-slate-500 max-w-md mx-auto">
+          Nếu lô vừa được khởi tạo, sổ cái Blockchain Hyperledger Fabric có thể mất từ 1-2 giây để hoàn tất đóng block và lan truyền đến tất cả các nút mạng.
+        </p>
+        <div className="flex items-center justify-center gap-4 pt-2">
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold rounded-xl transition-all shadow-lg shadow-emerald-500/20"
+          >
+            Thử tải lại dữ liệu
+          </button>
+          <Link
+            to="/batches"
+            className="text-xs text-slate-400 hover:text-white transition-colors"
+          >
+            Quay về danh sách
+          </Link>
+        </div>
       </div>
     );
   }
