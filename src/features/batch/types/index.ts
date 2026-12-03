@@ -16,6 +16,7 @@ export type MeatBatchStatus =
   | 'RECEIVED_BY_RETAIL'
   | 'ON_SHELF'
   | 'SOLD'
+  | 'SOLD_EXTERNAL'
   | 'SUSPENDED'
   | 'RECALLED';
 
@@ -52,6 +53,15 @@ export interface CreateBatchRequest {
   quantity: string;
   currentOwner: string;
   createdAt: string;
+  species?: string;
+  breed?: string;
+  headCount?: string;
+  productionArea?: string;
+  penCode?: string;
+  feedProgram?: string;
+  certificate?: string;
+  expectedShippingDate?: string;
+  initialHealthNote?: string;
 }
 
 export interface UpdateHealthRecordRequest {
@@ -117,4 +127,47 @@ export interface RecallBatchRequest {
 export interface ReleaseBatchRequest {
   batchId: string;
   targetStatus: MeatBatchStatus;
+}
+
+export type InspectionRequestStatus =
+  | 'PENDING'
+  | 'HEALTH_APPROVED'
+  | 'HEALTH_REJECTED'
+  | 'MEAT_APPROVED'
+  | 'MEAT_REJECTED';
+
+export interface OrganizationOption {
+  code: string;
+  name: string;
+  fabricMspId: string;
+}
+
+export interface InspectionRequest {
+  id: string;
+  batchId: string;
+  farmOrgCode: string;
+  farmMspId: string;
+  requestedByEmail: string;
+  requestedAt: string;
+  requestNote?: string;
+  veterinaryOrgCode: string;
+  veterinaryOrgName: string;
+  veterinaryMspId: string;
+  inspectionStatus: InspectionRequestStatus;
+  healthResult?: 'PASS' | 'FAIL';
+  healthApprovedByEmail?: string;
+  healthApprovedByOrgCode?: string;
+  healthApprovedByMspId?: string;
+  healthApprovedAt?: string;
+  meatInspectionResult?: 'PASS' | 'FAIL';
+  meatInspectedByEmail?: string;
+  meatInspectedByOrgCode?: string;
+  meatInspectedByMspId?: string;
+  meatInspectedAt?: string;
+}
+
+export interface RequestInspectionRequest {
+  batchId: string;
+  veterinaryMspId: string;
+  note?: string;
 }

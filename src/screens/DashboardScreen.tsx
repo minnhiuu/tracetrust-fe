@@ -7,13 +7,17 @@ import {
   PlusCircle,
   QrCode,
   Scissors,
+  ShieldCheck,
   ShieldAlert,
   TrendingUp,
   Truck,
+  Warehouse,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import type React from 'react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { canAccessFeature, getCurrentUserSession, type FeatureId } from '../auth/access-control';
 import MainLayout from '../components/layout/MainLayout';
 import batchService from '../services/batch';
 import type { MeatBatch } from '../types/batch';
@@ -30,34 +34,82 @@ export const DashboardScreen: React.FC = () => {
   }, []);
 
   const totalCount = batches.length;
-  const activeCount = batches.filter((b) => b.status !== 'RECALLED' && b.status !== 'SOLD').length;
+  const activeCount = batches.filter(
+    (b) => !['RECALLED', 'SOLD', 'SOLD_EXTERNAL'].includes(b.status),
+  ).length;
   const recalledCount = batches.filter(
     (b) => b.status === 'RECALLED' || b.status === 'SUSPENDED',
   ).length;
-  const passedCount = batches.filter((b) => b.status === 'ON_SHELF' || b.status === 'SOLD').length;
+  const passedCount = batches.filter(
+    (b) => b.status === 'ON_SHELF' || b.status === 'SOLD' || b.status === 'SOLD_EXTERNAL',
+  ).length;
 
-  const quickActions = [
+  const session = getCurrentUserSession();
+
+  const quickActions: Array<{
+    title: string;
+    path: string;
+    icon: LucideIcon;
+    color: string;
+    feature: FeatureId;
+  }> = [
     {
       title: 'Tạo lô mới',
       path: '/batches/create',
       icon: PlusCircle,
       color: 'from-emerald-500 to-teal-500',
+      feature: 'createBatch',
     },
     {
       title: 'Ghi nhận mổ',
       path: '/slaughter',
       icon: Scissors,
       color: 'from-amber-500 to-orange-500',
+      feature: 'slaughter',
     },
     {
       title: 'Kiểm định thú y',
       path: '/inspection',
       icon: ClipboardCheck,
       color: 'from-blue-500 to-indigo-500',
+      feature: 'inspection',
     },
-    { title: 'Vận chuyển', path: '/transport', icon: Truck, color: 'from-purple-500 to-pink-500' },
-    { title: 'Truy xuất QR', path: '/trace', icon: QrCode, color: 'from-cyan-500 to-blue-500' },
-  ];
+    {
+      title: 'Vận chuyển',
+      path: '/transport',
+      icon: Truck,
+      color: 'from-purple-500 to-pink-500',
+      feature: 'transport',
+    },
+    {
+      title: 'Nhập kho',
+      path: '/receive',
+      icon: Warehouse,
+      color: 'from-cyan-500 to-sky-500',
+      feature: 'receive',
+    },
+    {
+      title: 'Duyệt hồ sơ',
+      path: '/organization-registrations',
+      icon: ShieldCheck,
+      color: 'from-lime-500 to-emerald-500',
+      feature: 'organizationRegistrations',
+    },
+    {
+      title: 'Thu hồi',
+      path: '/recall',
+      icon: ShieldAlert,
+      color: 'from-rose-500 to-red-500',
+      feature: 'recall',
+    },
+    {
+      title: 'Truy xuất QR',
+      path: '/trace',
+      icon: QrCode,
+      color: 'from-cyan-500 to-blue-500',
+      feature: 'trace',
+    },
+  ].filter((action) => canAccessFeature(session, action.feature));
 
   return (
     <MainLayout>
@@ -72,13 +124,15 @@ export const DashboardScreen: React.FC = () => {
               Hệ thống giám sát và minh bạch nguồn gốc thịt tươi trên Blockchain
             </p>
           </div>
-          <Link
-            to="/batches/create"
-            className="inline-flex items-center space-x-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-4 py-2.5 rounded-xl font-semibold shadow-lg shadow-emerald-500/20 transition-all self-start sm:self-auto"
-          >
-            <PlusCircle size={18} />
-            <span>Tạo Lô Hàng Mới</span>
-          </Link>
+          {canAccessFeature(session, 'createBatch') && (
+            <Link
+              to="/batches/create"
+              className="inline-flex items-center space-x-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-4 py-2.5 rounded-xl font-semibold shadow-lg shadow-emerald-500/20 transition-all self-start sm:self-auto"
+            >
+              <PlusCircle size={18} />
+              <span>Tạo Lô Hàng Mới</span>
+            </Link>
+          )}
         </div>
 
         {/* Metric Cards */}
@@ -212,7 +266,7 @@ export const DashboardScreen: React.FC = () => {
                         className={`inline-block px-2.5 py-1 text-xs font-semibold rounded-full border ${
                           batch.status === 'RECALLED' || batch.status === 'SUSPENDED'
                             ? 'bg-rose-500/10 text-rose-400 border-rose-500/30'
-                            : batch.status === 'ON_SHELF' || batch.status === 'SOLD'
+                            : ['ON_SHELF', 'SOLD', 'SOLD_EXTERNAL'].includes(batch.status)
                               ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
                               : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
                         }`}

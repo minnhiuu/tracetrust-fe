@@ -1,8 +1,13 @@
 import api from './api';
 import type {
   MeatBatch,
+  BatchQrCode,
+  BatchDetail,
   BatchHistoryRecord,
   CreateBatchPayload,
+  InspectionRequest,
+  OrganizationOption,
+  RequestInspectionPayload,
   UpdateHealthRecordPayload,
   VerifyHealthPayload,
   InspectMeatPayload,
@@ -18,126 +23,224 @@ import type {
   ReleaseBatchPayload,
 } from '../types/batch';
 
+interface ApiEnvelope<T> {
+  result?: T;
+}
+
+function parseMaybeJson<T>(value: unknown): T {
+  if (typeof value === 'string') {
+    return JSON.parse(value) as T;
+  }
+  return value as T;
+}
+
+function unwrapResult<T>(value: T | ApiEnvelope<T>): T | undefined {
+  if (value && typeof value === 'object' && 'result' in value) {
+    return (value as ApiEnvelope<T>).result;
+  }
+  return value as T;
+}
+
 export const batchService = {
   async getAllBatches(): Promise<MeatBatch[]> {
-    const res = await api.get<any, any>('/batches');
-    const data = typeof res === 'string' ? JSON.parse(res) : res;
+    const res = await api.get<unknown, string | MeatBatch[]>('/batches');
+    const data = parseMaybeJson<MeatBatch[]>(res);
     return Array.isArray(data) ? data : [];
   },
 
   async getBatchById(batchId: string): Promise<MeatBatch | null> {
-    const res = await api.get<any, any>(`/batches/${batchId}`);
-    if (typeof res === 'string') {
-      return JSON.parse(res);
-    }
-    return res || null;
+    const res = await api.get<unknown, string | MeatBatch>(`/batches/${batchId}`);
+    const data = parseMaybeJson<MeatBatch>(res);
+    return data || null;
+  },
+
+  async getVeterinaryOrganizations(): Promise<OrganizationOption[]> {
+    const res = await api.get<unknown, ApiEnvelope<OrganizationOption[]>>(
+      '/batches/veterinary-organizations',
+    );
+    return unwrapResult(res) || [];
+  },
+
+  async requestInspection(payload: RequestInspectionPayload): Promise<InspectionRequest> {
+    const res = await api.post<unknown, ApiEnvelope<InspectionRequest>>(
+      `/batches/${payload.batchId}/inspection-request`,
+      {
+        type: payload.type,
+        veterinaryOrganizationId: payload.veterinaryOrganizationId,
+        veterinaryMspId: payload.veterinaryMspId,
+        targetOrgId: payload.targetOrgId,
+        note: payload.note,
+      },
+    );
+    return unwrapResult(res) as InspectionRequest;
+  },
+
+  async getInspectionRequest(batchId: string): Promise<InspectionRequest | null> {
+    const res = await api.get<unknown, ApiEnvelope<InspectionRequest | null>>(
+      `/batches/${batchId}/inspection-request`,
+    );
+    return unwrapResult(res) || null;
+  },
+
+  async getVisibleInspectionRequests(): Promise<InspectionRequest[]> {
+    const res = await api.get<unknown, ApiEnvelope<InspectionRequest[]>>(
+      '/batches/inspection-requests',
+    );
+    return unwrapResult(res) || [];
   },
 
   async getBatchHistory(batchId: string): Promise<BatchHistoryRecord[]> {
-    const res = await api.get<any, any>(`/batches/${batchId}/history`);
-    if (typeof res === 'string') {
-      return JSON.parse(res);
-    }
-    return Array.isArray(res) ? res : [];
+    const res = await api.get<unknown, string | BatchHistoryRecord[]>(
+      `/batches/${batchId}/history`,
+    );
+    const data = parseMaybeJson<BatchHistoryRecord[]>(res);
+    return Array.isArray(data) ? data : [];
+  },
+
+  async getBatchQrCode(batchId: string): Promise<BatchQrCode | null> {
+    const res = await api.get<unknown, ApiEnvelope<BatchQrCode>>(
+      `/public/trace/${batchId}/qr-code`,
+    );
+    return unwrapResult(res) || null;
+  },
+
+  async getBatchDetailFields(batchId: string): Promise<BatchDetail | null> {
+    const res = await api.get<unknown, ApiEnvelope<BatchDetail | null>>(
+      `/batches/${batchId}/details`,
+    );
+    return unwrapResult(res) || null;
   },
 
   async createBatch(payload: CreateBatchPayload): Promise<MeatBatch> {
-    const res = await api.post<any, MeatBatch>('/batches', payload);
+    const res = await api.post<unknown, MeatBatch>('/batches', payload);
     return res;
   },
 
   async updateHealthRecord(payload: UpdateHealthRecordPayload): Promise<MeatBatch> {
-    const res = await api.post<any, MeatBatch>(`/batches/${payload.batchId}/health-record`, payload);
+    const res = await api.post<unknown, MeatBatch>(
+      `/batches/${payload.batchId}/health-record`,
+      payload,
+    );
     return res;
   },
 
   async requestTransport(batchId: string): Promise<MeatBatch> {
-    const res = await api.post<any, MeatBatch>(`/batches/${batchId}/request-transport`);
+    const res = await api.post<unknown, MeatBatch>(`/batches/${batchId}/request-transport`);
     return res;
   },
 
   async verifyHealth(payload: VerifyHealthPayload): Promise<MeatBatch> {
-    const res = await api.post<any, MeatBatch>(`/batches/${payload.batchId}/verify-health`, payload);
+    const res = await api.post<unknown, MeatBatch>(
+      `/batches/${payload.batchId}/verify-health`,
+      payload,
+    );
     return res;
   },
 
   async inspectMeat(payload: InspectMeatPayload): Promise<MeatBatch> {
-    const res = await api.post<any, MeatBatch>(`/batches/${payload.batchId}/inspect-meat`, payload);
+    const res = await api.post<unknown, MeatBatch>(
+      `/batches/${payload.batchId}/inspect-meat`,
+      payload,
+    );
     return res;
   },
 
   async acceptTransport(payload: AcceptTransportPayload): Promise<MeatBatch> {
-    const res = await api.post<any, MeatBatch>(`/batches/${payload.batchId}/accept-transport`, payload);
+    const res = await api.post<unknown, MeatBatch>(
+      `/batches/${payload.batchId}/accept-transport`,
+      payload,
+    );
     return res;
   },
 
   async deliverToSlaughter(batchId: string): Promise<MeatBatch> {
-    const res = await api.post<any, MeatBatch>(`/batches/${batchId}/deliver-slaughter`);
+    const res = await api.post<unknown, MeatBatch>(`/batches/${batchId}/deliver-slaughter`);
     return res;
   },
 
   async transportToRetail(payload: TransportToRetailPayload): Promise<MeatBatch> {
-    const res = await api.post<any, MeatBatch>(`/batches/${payload.batchId}/transport-retail`, payload);
+    const res = await api.post<unknown, MeatBatch>(
+      `/batches/${payload.batchId}/transport-retail`,
+      payload,
+    );
     return res;
   },
 
   async deliverToRetail(batchId: string): Promise<MeatBatch> {
-    const res = await api.post<any, MeatBatch>(`/batches/${batchId}/deliver-retail`);
+    const res = await api.post<unknown, MeatBatch>(`/batches/${batchId}/deliver-retail`);
     return res;
   },
 
   async receiveAtSlaughter(payload: ReceiveAtSlaughterPayload): Promise<MeatBatch> {
-    const res = await api.post<any, MeatBatch>(`/batches/${payload.batchId}/receive-slaughter`, payload);
+    const res = await api.post<unknown, MeatBatch>(
+      `/batches/${payload.batchId}/receive-slaughter`,
+      payload,
+    );
     return res;
   },
 
   async recordSlaughter(payload: RecordSlaughterPayload): Promise<MeatBatch> {
-    const res = await api.post<any, MeatBatch>(`/batches/${payload.batchId}/record-slaughter`, payload);
+    const res = await api.post<unknown, MeatBatch>(
+      `/batches/${payload.batchId}/record-slaughter`,
+      payload,
+    );
     return res;
   },
 
   async packageMeat(payload: PackageMeatPayload): Promise<MeatBatch> {
-    const res = await api.post<any, MeatBatch>(`/batches/${payload.batchId}/package-meat`, payload);
+    const res = await api.post<unknown, MeatBatch>(
+      `/batches/${payload.batchId}/package-meat`,
+      payload,
+    );
     return res;
   },
 
   async transferToWholesale(batchId: string): Promise<MeatBatch> {
-    const res = await api.post<any, MeatBatch>(`/batches/${batchId}/transfer-wholesale`);
+    const res = await api.post<unknown, MeatBatch>(`/batches/${batchId}/transfer-wholesale`);
     return res;
   },
 
   async receiveWholesale(payload: ReceiveWholesalePayload): Promise<MeatBatch> {
-    const res = await api.post<any, MeatBatch>(`/batches/${payload.batchId}/receive-wholesale`, payload);
+    const res = await api.post<unknown, MeatBatch>(
+      `/batches/${payload.batchId}/receive-wholesale`,
+      payload,
+    );
     return res;
   },
 
   async receiveRetail(payload: ReceiveRetailPayload): Promise<MeatBatch> {
-    const res = await api.post<any, MeatBatch>(`/batches/${payload.batchId}/receive-retail`, payload);
+    const res = await api.post<unknown, MeatBatch>(
+      `/batches/${payload.batchId}/receive-retail`,
+      payload,
+    );
     return res;
   },
 
   async putOnShelf(batchId: string): Promise<MeatBatch> {
-    const res = await api.post<any, MeatBatch>(`/batches/${batchId}/put-on-shelf`);
+    const res = await api.post<unknown, MeatBatch>(`/batches/${batchId}/put-on-shelf`);
     return res;
   },
 
   async sellProduct(batchId: string): Promise<MeatBatch> {
-    const res = await api.post<any, MeatBatch>(`/batches/${batchId}/sell-product`);
+    const res = await api.post<unknown, MeatBatch>(`/batches/${batchId}/sell-product`);
     return res;
   },
 
   async suspendBatch(payload: SuspendBatchPayload): Promise<MeatBatch> {
-    const res = await api.post<any, MeatBatch>(`/batches/${payload.batchId}/suspend`, payload);
+    const res = await api.post<unknown, MeatBatch>(
+      `/batches/${payload.batchId}/suspend`,
+      payload,
+    );
     return res;
   },
 
   async recallBatch(payload: RecallBatchPayload): Promise<MeatBatch> {
-    const res = await api.post<any, MeatBatch>(`/batches/${payload.batchId}/recall`, payload);
+    const res = await api.post<unknown, MeatBatch>(`/batches/${payload.batchId}/recall`, payload);
     return res;
   },
 
   async releaseBatch(payload: ReleaseBatchPayload): Promise<MeatBatch> {
-    const res = await api.post<any, MeatBatch>(`/batches/${payload.batchId}/release`, payload);
+    const res = await api.post<unknown, MeatBatch>(`/batches/${payload.batchId}/release`, payload);
     return res;
   },
 };

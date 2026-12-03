@@ -14,18 +14,30 @@ export const RetailScreen: React.FC = () => {
   const [batches, setBatches] = useState<MeatBatch[]>([]);
   const [selectedBatchId, setSelectedBatchId] = useState(batchIdParam);
   const [submitting, setSubmitting] = useState(false);
+  const retailReadyBatches = batches.filter((batch) =>
+    ['RECEIVED_BY_RETAIL', 'ON_SHELF'].includes(batch.status),
+  );
+  const selectedBatch = batches.find((batch) => batch.batchId === selectedBatchId);
 
   useEffect(() => {
     batchService.getAllBatches().then((data) => {
+      const preferredBatches = data.filter((batch) =>
+        ['RECEIVED_BY_RETAIL', 'ON_SHELF'].includes(batch.status),
+      );
       setBatches(data);
-      if (!selectedBatchId && data.length > 0) {
-        setSelectedBatchId(data[0].batchId);
+      if (selectedBatchId && preferredBatches.some((batch) => batch.batchId === selectedBatchId)) {
+        return;
       }
+      setSelectedBatchId(preferredBatches[0]?.batchId || '');
     });
   }, [selectedBatchId]);
 
   const handlePutOnShelf = async () => {
     if (!selectedBatchId) return;
+    if (selectedBatch?.status !== 'RECEIVED_BY_RETAIL') {
+      alert('Lô cần được nhập kho bán lẻ trước khi niêm yết lên kệ.');
+      return;
+    }
     setSubmitting(true);
     try {
       await batchService.putOnShelf(selectedBatchId);
@@ -40,6 +52,10 @@ export const RetailScreen: React.FC = () => {
 
   const handleSellProduct = async () => {
     if (!selectedBatchId) return;
+    if (selectedBatch?.status !== 'ON_SHELF') {
+      alert('Lô cần được niêm yết lên kệ trước khi bán cho khách hàng.');
+      return;
+    }
     setSubmitting(true);
     try {
       await batchService.sellProduct(selectedBatchId);
@@ -74,12 +90,22 @@ export const RetailScreen: React.FC = () => {
             onChange={(e) => setSelectedBatchId(e.target.value)}
             className="w-full px-4 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-emerald-400 font-bold"
           >
-            {batches.map((b) => (
+            {retailReadyBatches.map((b) => (
               <option key={b.batchId} value={b.batchId}>
                 {b.batchId} - {b.animalType} ({b.status})
               </option>
             ))}
           </select>
+          {retailReadyBatches.length === 0 && (
+            <p className="mt-3 text-xs text-slate-400">
+              Không có lô nào đang chờ niêm yết hoặc chờ bán ở quầy bán lẻ.
+            </p>
+          )}
+          {selectedBatch && !['RECEIVED_BY_RETAIL', 'ON_SHELF'].includes(selectedBatch.status) && (
+            <p className="mt-3 text-xs font-semibold text-amber-300">
+              Lô đang chọn có trạng thái {selectedBatch.status}; cần RECEIVED_BY_RETAIL để bày bán.
+            </p>
+          )}
         </div>
 
         {/* Action Cards */}
@@ -96,7 +122,7 @@ export const RetailScreen: React.FC = () => {
             </div>
             <button
               onClick={handlePutOnShelf}
-              disabled={submitting}
+              disabled={submitting || selectedBatch?.status !== 'RECEIVED_BY_RETAIL'}
               className="w-full py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-sm transition-all shadow-lg shadow-emerald-500/20"
             >
               Cập Nhật Trạng Thái Bày Bán
@@ -115,7 +141,7 @@ export const RetailScreen: React.FC = () => {
             </div>
             <button
               onClick={handleSellProduct}
-              disabled={submitting}
+              disabled={submitting || selectedBatch?.status !== 'ON_SHELF'}
               className="w-full py-3 bg-teal-600 hover:bg-teal-500 text-white font-bold rounded-xl text-sm transition-all"
             >
               Xác Nhận Đã Bán Lẻ

@@ -1,10 +1,14 @@
 import { ArrowRight, PackageCheck, Scissors } from 'lucide-react';
 import type React from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import MainLayout from '../components/layout/MainLayout';
 import batchService from '../services/batch';
 import type { MeatBatch } from '../types/batch';
+
+const SLAUGHTER_READY_STATUS = 'RECEIVED_AT_SLAUGHTER';
+const PACKAGE_READY_STATUS = 'INSPECTION_PASSED';
+const WHOLESALE_READY_STATUS = 'PACKAGED';
 
 export const SlaughterRecordScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -20,25 +24,45 @@ export const SlaughterRecordScreen: React.FC = () => {
     'Đóng túi chân không vô trùng 1kg, dán tem truy xuất mã vạch QR Blockchain.',
   );
   const [submitting, setSubmitting] = useState(false);
+  const selectedBatch = batches.find((batch) => batch.batchId === selectedBatchId);
+  const selectableBatches = useMemo(
+    () =>
+      batches.filter((batch) =>
+        [SLAUGHTER_READY_STATUS, PACKAGE_READY_STATUS, WHOLESALE_READY_STATUS].includes(
+          batch.status,
+        ),
+      ),
+    [batches],
+  );
 
   useEffect(() => {
     batchService.getAllBatches().then((data) => {
+      const preferredBatches = data.filter((batch) =>
+        [SLAUGHTER_READY_STATUS, PACKAGE_READY_STATUS, WHOLESALE_READY_STATUS].includes(
+          batch.status,
+        ),
+      );
       setBatches(data);
-      if (!selectedBatchId && data.length > 0) {
-        setSelectedBatchId(data[0].batchId);
+      if (selectedBatchId && preferredBatches.some((batch) => batch.batchId === selectedBatchId)) {
+        return;
       }
+      setSelectedBatchId(preferredBatches[0]?.batchId || '');
     });
   }, [selectedBatchId]);
 
   const handleRecordSlaughter = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedBatchId) return;
+    if (selectedBatch?.status !== SLAUGHTER_READY_STATUS) {
+      alert('Lô này phải được Nhập Kho Lò Mổ trước khi ghi nhận giết mổ.');
+      return;
+    }
     setSubmitting(true);
     try {
       await batchService.recordSlaughter({ batchId: selectedBatchId, slaughterInfo });
       alert('Đã ghi nhận thông tin giết mổ thành công vào Blockchain!');
-    } catch {
-      alert('Lỗi khi ghi nhận giết mổ.');
+    } catch (error) {
+      alert(getApiErrorMessage(error, 'Lỗi khi ghi nhận giết mổ.'));
     } finally {
       setSubmitting(false);
     }
@@ -46,12 +70,19 @@ export const SlaughterRecordScreen: React.FC = () => {
 
   const handlePackageMeat = async () => {
     if (!selectedBatchId) return;
+    if (selectedBatch?.status !== PACKAGE_READY_STATUS) {
+      alert(
+        `Lô này phải được kiểm định thịt sau giết mổ và đạt trạng thái ${PACKAGE_READY_STATUS} trước khi đóng gói.`,
+      );
+      return;
+    }
     setSubmitting(true);
     try {
       await batchService.packageMeat({ batchId: selectedBatchId, packageInfo });
       alert('Đã đóng gói thành công!');
-    } catch {
-      alert('Lỗi đóng gói.');
+      navigate(`/batches/${selectedBatchId}`);
+    } catch (error) {
+      alert(getApiErrorMessage(error, 'Lỗi đóng gói.'));
     } finally {
       setSubmitting(false);
     }
@@ -59,13 +90,17 @@ export const SlaughterRecordScreen: React.FC = () => {
 
   const handleTransferWholesale = async () => {
     if (!selectedBatchId) return;
+    if (selectedBatch?.status !== WHOLESALE_READY_STATUS) {
+      alert(`Lô này phải được đóng gói và đạt trạng thái ${WHOLESALE_READY_STATUS} trước khi chuyển cho nhà bán buôn.`);
+      return;
+    }
     setSubmitting(true);
     try {
       await batchService.transferToWholesale(selectedBatchId);
       alert('Đã chuyển trạng thái chờ nhà bán buôn tiếp nhận!');
       navigate(`/batches/${selectedBatchId}`);
-    } catch {
-      alert('Lỗi chuyển tiếp.');
+    } catch (error) {
+      alert(getApiErrorMessage(error, 'Lỗi chuyển tiếp.'));
     } finally {
       setSubmitting(false);
     }
@@ -94,12 +129,23 @@ export const SlaughterRecordScreen: React.FC = () => {
             onChange={(e) => setSelectedBatchId(e.target.value)}
             className="w-full px-4 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-emerald-400 font-bold"
           >
-            {batches.map((b) => (
+            {selectableBatches.map((b) => (
               <option key={b.batchId} value={b.batchId}>
                 {b.batchId} - {b.animalType} ({b.status})
               </option>
             ))}
           </select>
+          {selectableBatches.length === 0 && (
+            <p className="text-xs text-slate-400 mt-3">
+              Không có lô nào đang chờ giết mổ, đóng gói hoặc chuyển giao nhà bán sỉ.
+            </p>
+          )}
+          {selectedBatch && selectedBatch.status !== SLAUGHTER_READY_STATUS && (
+            <p className="text-xs text-amber-300 mt-3">
+              Lô hiện đang ở trạng thái {selectedBatch.status}. Ghi nhận giết mổ cần trạng thái{' '}
+              {SLAUGHTER_READY_STATUS}; đóng gói cần trạng thái {PACKAGE_READY_STATUS}.
+            </p>
+          )}
         </div>
 
         {/* Action 1: Record Slaughter */}
@@ -119,7 +165,7 @@ export const SlaughterRecordScreen: React.FC = () => {
             </div>
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || selectedBatch?.status !== SLAUGHTER_READY_STATUS}
               className="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-sm transition-all"
             >
               Ghi Nhận Giết Mổ
@@ -146,11 +192,16 @@ export const SlaughterRecordScreen: React.FC = () => {
             </div>
             <button
               onClick={handlePackageMeat}
-              disabled={submitting}
+              disabled={submitting || selectedBatch?.status !== PACKAGE_READY_STATUS}
               className="px-5 py-2.5 bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold rounded-xl text-sm transition-all flex items-center gap-2"
             >
               <PackageCheck size={18} /> Ghi Nhận Đóng Gói
             </button>
+            {selectedBatch?.status !== PACKAGE_READY_STATUS && (
+              <p className="text-xs text-amber-300">
+                Cần hoàn tất giết mổ và được cơ quan thú y duyệt kiểm định thịt PASS trước khi đóng gói.
+              </p>
+            )}
           </div>
         </div>
 
@@ -164,7 +215,7 @@ export const SlaughterRecordScreen: React.FC = () => {
           </div>
           <button
             onClick={handleTransferWholesale}
-            disabled={submitting}
+            disabled={submitting || selectedBatch?.status !== WHOLESALE_READY_STATUS}
             className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-sm transition-all flex items-center gap-2"
           >
             Chuyển Giao <ArrowRight size={16} />
@@ -174,5 +225,13 @@ export const SlaughterRecordScreen: React.FC = () => {
     </MainLayout>
   );
 };
+
+function getApiErrorMessage(error: unknown, fallback: string) {
+  if (typeof error === 'object' && error !== null && 'response' in error) {
+    const response = (error as { response?: { data?: { message?: string } } }).response;
+    return response?.data?.message || fallback;
+  }
+  return fallback;
+}
 
 export default SlaughterRecordScreen;

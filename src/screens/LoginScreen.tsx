@@ -1,16 +1,31 @@
 import { AlertCircle, Loader2, Lock, Mail, ShieldCheck, Sparkles } from 'lucide-react';
 import type React from 'react';
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import {
+  getCurrentUserSession,
+  getDefaultPathForSession,
+  isKnownMspId,
+  ROLE_HOME,
+} from '../auth/access-control';
 import { useLogin } from '../features/auth/api/mutations/use-login';
 
 export const LoginScreen: React.FC = () => {
   const navigate = useNavigate();
-  const [email, setEmail] = useState('admin@tracetrust.com');
-  const [password, setPassword] = useState('Admin@123');
+  const location = useLocation();
+  const [email, setEmail] = useState('farm01@tracetrust.com');
+  const [password, setPassword] = useState('Org@123456');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const loginMutation = useLogin();
+  const fromPath = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
+
+  useEffect(() => {
+    const session = getCurrentUserSession();
+    if (session) {
+      navigate(getDefaultPathForSession(session), { replace: true });
+    }
+  }, [navigate]);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -19,13 +34,16 @@ export const LoginScreen: React.FC = () => {
     loginMutation.mutate(
       { email, password },
       {
-        onSuccess: () => {
-          navigate('/');
+        onSuccess: (response) => {
+          const fabricMspId = response?.result?.fabricMspId;
+          const fallbackPath = isKnownMspId(fabricMspId) ? ROLE_HOME[fabricMspId] : '/';
+          navigate(fromPath || fallbackPath, { replace: true });
         },
-        onError: (err: any) => {
+        onError: (err: unknown) => {
+          const apiError = err as { response?: { data?: { message?: string } }; message?: string };
           const message =
-            err?.response?.data?.message ||
-            err?.message ||
+            apiError?.response?.data?.message ||
+            apiError?.message ||
             'Đăng nhập thất bại. Vui lòng kiểm tra lại email và mật khẩu!';
           setErrorMessage(message);
         },
@@ -67,12 +85,16 @@ export const LoginScreen: React.FC = () => {
         <form onSubmit={handleLogin} className="space-y-6">
           {/* Email Input */}
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
+            <label
+              htmlFor="loginEmail"
+              className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2"
+            >
               Địa chỉ Email
             </label>
             <div className="relative">
               <Mail className="w-5 h-5 text-slate-500 absolute left-3.5 top-3.5" />
               <input
+                id="loginEmail"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -86,13 +108,17 @@ export const LoginScreen: React.FC = () => {
           {/* Password Input */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
+              <label
+                htmlFor="loginPassword"
+                className="block text-xs font-semibold text-slate-300 uppercase tracking-wider"
+              >
                 Mật khẩu
               </label>
             </div>
             <div className="relative">
               <Lock className="w-5 h-5 text-slate-500 absolute left-3.5 top-3.5" />
               <input
+                id="loginPassword"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -119,6 +145,13 @@ export const LoginScreen: React.FC = () => {
             )}
           </button>
         </form>
+
+        <div className="mt-5 text-center text-sm text-slate-400">
+          Chưa có tài khoản doanh nghiệp?{' '}
+          <Link to="/register" className="font-semibold text-emerald-300 hover:text-emerald-200">
+            Gửi hồ sơ đăng ký
+          </Link>
+        </div>
 
         {/* Footer info */}
         <div className="mt-8 pt-6 border-t border-slate-800/60 text-center text-xs text-slate-500">
