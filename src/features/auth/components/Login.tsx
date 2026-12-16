@@ -104,7 +104,7 @@ export default function Login() {
           {t('agreementTitle')}
         </h1>
 
-        <Card className="w-full max-w-[450px] bg-white border-0 shadow-2xl rounded-2xl overflow-hidden">
+        <Card className="w-full max-w-[450px] bg-white border-0 shadow-2xl rounded-xl overflow-hidden">
           <CardContent className="p-8 pt-8">
             <div className="text-center mb-6">
               <span className="text-slate-400 text-sm">{t('signInCredentials')}</span>

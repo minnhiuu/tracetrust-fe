@@ -24,3 +24,5 @@ dist/
 .env.production.local
 *.env
 
+
+graphify-out/
